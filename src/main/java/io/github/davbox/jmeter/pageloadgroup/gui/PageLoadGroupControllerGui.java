@@ -97,8 +97,10 @@ public class PageLoadGroupControllerGui extends AbstractControllerGui {
     add(makeTitlePanel(), BorderLayout.NORTH);
 
     VerticalPanel options = new VerticalPanel();
+    // Two short lines: a Swing HTML label does not wrap, so one long line is cut off in a
+    // narrow window.
     options.add(new JLabel("<html>Direct <b>bzm - HTTP Sampler</b> children run in parallel, "
-        + "like a browser loading a page. Each request is reported on its own, plus one page "
+        + "like a browser loading a page.<br>Each request is reported on its own, plus one page "
         + "sample named after this controller.</html>"));
     JPanel timingRow = new JPanel(new BorderLayout(8, 0));
     timingRow.add(new JLabel("Group time: "), BorderLayout.WEST);

@@ -6,7 +6,7 @@
 
   <groupId>io.github.davbox</groupId>
   <artifactId>jmeter-page-load-group</artifactId>
-  <version>0.1.1</version>
+  <version>0.1.2</version>
   <packaging>jar</packaging>
   <name>Page Load Group for JMeter</name>
   <description>

@@ -11,6 +11,8 @@ and reports:
 It builds on the [BlazeMeter HTTP Plugin](https://github.com/Blazemeter/jmeter-http-plugin)
 (`bzm - HTTP Sampler`, HTTP/1.1, HTTP/2 and HTTP/3), which must be installed.
 
+![Page Load Group settings in JMeter](docs/screenshot.png)
+
 ## Why
 
 The usual ways to run requests in parallel in JMeter each lose something in the report:
@@ -137,7 +139,7 @@ To run one against a JMeter that doesn't have the jars installed:
 
 ```bash
 jmeter -n -t src/test/jmeter/mixed-children-test.jmx -l results.csv \
-  -Juser.classpath="lib/jmeter-bzm-http2-3.2.1.jar:target/jmeter-page-load-group-0.1.1.jar"
+  -Juser.classpath="lib/jmeter-bzm-http2-3.2.1.jar:target/jmeter-page-load-group-0.1.2.jar"
 ```
 
 ## Compatibility
@@ -152,6 +154,8 @@ jmeter -n -t src/test/jmeter/mixed-children-test.jmx -l results.csv \
 
 ## Changes
 
+- **0.1.2**: The description at the top of the settings no longer gets cut off in a narrow
+  window.
 - **0.1.1**: JMeter no longer searches the jar for services at startup (see Compatibility). No
   change in behaviour.
 - **0.1.0**: First release.
