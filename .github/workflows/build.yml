@@ -1,0 +1,54 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  BZM_HTTP_VERSION: "3.2.1"
+  # SHA-256 of jmeter-bzm-http2-3.2.1.jar from the BlazeMeter release. Update it with the version.
+  BZM_HTTP_SHA256: "ea1c7189bf5f825d2891cfe06730e3ddeaaea8ee34c0125ff200eece19d23be2"
+
+jobs:
+  build:
+    name: Build (Java ${{ matrix.java }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 17 is the minimum the plugin targets; 21 is what OctoPerf's load generators run.
+        java: ["17", "21"]
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+
+      # The BlazeMeter HTTP Plugin is not on Maven Central; pom.xml expects it in lib/.
+      - name: Download BlazeMeter HTTP Plugin ${{ env.BZM_HTTP_VERSION }}
+        run: |
+          mkdir -p lib
+          jar="lib/jmeter-bzm-http2-${BZM_HTTP_VERSION}.jar"
+          curl -fsSL --retry 3 -o "$jar" \
+            "https://github.com/Blazemeter/jmeter-http-plugin/releases/download/v${BZM_HTTP_VERSION}/jmeter-bzm-http2-${BZM_HTTP_VERSION}.jar"
+          echo "${BZM_HTTP_SHA256}  $jar" | sha256sum --check
+
+      - name: Build
+        run: mvn --batch-mode --no-transfer-progress package
+
+      - name: Upload jar
+        if: matrix.java == '17'
+        uses: actions/upload-artifact@v7
+        with:
+          name: jmeter-page-load-group
+          path: target/jmeter-page-load-group-*.jar
+          if-no-files-found: error
