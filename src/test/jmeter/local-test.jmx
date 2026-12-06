@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">
+<hashTree>
+<TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="page load group local test">
+  <elementProp name="TestPlan.user_defined_variables" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments" testname="User Defined Variables"><collectionProp name="Arguments.arguments"/></elementProp>
+</TestPlan>
+<hashTree>
+<ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="loops">
+  <intProp name="ThreadGroup.num_threads">1</intProp>
+  <intProp name="ThreadGroup.ramp_time">0</intProp>
+  <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+  <boolProp name="ThreadGroup.scheduler">false</boolProp>
+  <stringProp name="ThreadGroup.duration"></stringProp>
+  <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller">
+    <intProp name="LoopController.loops">2</intProp>
+    <boolProp name="LoopController.continue_forever">false</boolProp>
+  </elementProp>
+</ThreadGroup>
+<hashTree>
+<io.github.davbox.jmeter.pageloadgroup.PageLoadGroupController guiclass="io.github.davbox.jmeter.pageloadgroup.gui.PageLoadGroupControllerGui" testclass="io.github.davbox.jmeter.pageloadgroup.PageLoadGroupController" testname="G-ok">
+  <boolProp name="blazemeter.http.controller.limitMaxParallel">false</boolProp>
+</io.github.davbox.jmeter.pageloadgroup.PageLoadGroupController>
+<hashTree>
+<com.blazemeter.jmeter.http2.sampler.HTTP2Sampler guiclass="com.blazemeter.jmeter.http2.sampler.gui.HTTP2SamplerGui" testclass="com.blazemeter.jmeter.http2.sampler.HTTP2Sampler" testname="G-ok-1s">
+  <stringProp name="HTTPSampler.domain">httpbingo.org</stringProp>
+  <stringProp name="HTTPSampler.port">443</stringProp>
+  <stringProp name="HTTPSampler.protocol">https</stringProp>
+  <stringProp name="HTTPSampler.path">/delay/1</stringProp>
+  <stringProp name="HTTPSampler.method">GET</stringProp>
+  <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+  <stringProp name="HTTPSampler.connect_timeout">10000</stringProp>
+  <stringProp name="HTTPSampler.response_timeout">30000</stringProp>
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables"><collectionProp name="Arguments.arguments"/></elementProp>
+  <stringProp name="HTTP2Sampler.profile">browser-like-custom</stringProp>
+  <boolProp name="HTTP2Sampler.enableHttp3">false</boolProp>
+  <boolProp name="HTTP2Sampler.enableHttp2">true</boolProp>
+  <boolProp name="HTTP2Sampler.enableHttp1">false</boolProp>
+  <boolProp name="HTTP2Sampler.http1_upgrade">false</boolProp>
+  <boolProp name="HTTP2Sampler.alpnEnabled">true</boolProp>
+  <boolProp name="HTTP2Sampler.fallbackEnabled">false</boolProp>
+  <boolProp name="HTTP2Sampler.protocolErrorFallbackEnabled">false</boolProp>
+</com.blazemeter.jmeter.http2.sampler.HTTP2Sampler>
+<hashTree/>
+<com.blazemeter.jmeter.http2.sampler.HTTP2Sampler guiclass="com.blazemeter.jmeter.http2.sampler.gui.HTTP2SamplerGui" testclass="com.blazemeter.jmeter.http2.sampler.HTTP2Sampler" testname="G-ok-2s">
+  <stringProp name="HTTPSampler.domain">httpbingo.org</stringProp>
+  <stringProp name="HTTPSampler.port">443</stringProp>
+  <stringProp name="HTTPSampler.protocol">https</stringProp>
+  <stringProp name="HTTPSampler.path">/delay/2</stringProp>
+  <stringProp name="HTTPSampler.method">GET</stringProp>
+  <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+  <stringProp name="HTTPSampler.connect_timeout">10000</stringProp>
+  <stringProp name="HTTPSampler.response_timeout">30000</stringProp>
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables"><collectionProp name="Arguments.arguments"/></elementProp>
+  <stringProp name="HTTP2Sampler.profile">browser-like-custom</stringProp>
+  <boolProp name="HTTP2Sampler.enableHttp3">false</boolProp>
+  <boolProp name="HTTP2Sampler.enableHttp2">true</boolProp>
+  <boolProp name="HTTP2Sampler.enableHttp1">false</boolProp>
+  <boolProp name="HTTP2Sampler.http1_upgrade">false</boolProp>
+  <boolProp name="HTTP2Sampler.alpnEnabled">true</boolProp>
+  <boolProp name="HTTP2Sampler.fallbackEnabled">false</boolProp>
+  <boolProp name="HTTP2Sampler.protocolErrorFallbackEnabled">false</boolProp>
+</com.blazemeter.jmeter.http2.sampler.HTTP2Sampler>
+<hashTree/>
+<com.blazemeter.jmeter.http2.sampler.HTTP2Sampler guiclass="com.blazemeter.jmeter.http2.sampler.gui.HTTP2SamplerGui" testclass="com.blazemeter.jmeter.http2.sampler.HTTP2Sampler" testname="G-ok-3s">
+  <stringProp name="HTTPSampler.domain">httpbingo.org</stringProp>
+  <stringProp name="HTTPSampler.port">443</stringProp>
+  <stringProp name="HTTPSampler.protocol">https</stringProp>
+  <stringProp name="HTTPSampler.path">/delay/3</stringProp>
+  <stringProp name="HTTPSampler.method">GET</stringProp>
+  <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+  <stringProp name="HTTPSampler.connect_timeout">10000</stringProp>
+  <stringProp name="HTTPSampler.response_timeout">30000</stringProp>
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables"><collectionProp name="Arguments.arguments"/></elementProp>
+  <stringProp name="HTTP2Sampler.profile">browser-like-custom</stringProp>
+  <boolProp name="HTTP2Sampler.enableHttp3">false</boolProp>
+  <boolProp name="HTTP2Sampler.enableHttp2">true</boolProp>
+  <boolProp name="HTTP2Sampler.enableHttp1">false</boolProp>
+  <boolProp name="HTTP2Sampler.http1_upgrade">false</boolProp>
+  <boolProp name="HTTP2Sampler.alpnEnabled">true</boolProp>
+  <boolProp name="HTTP2Sampler.fallbackEnabled">false</boolProp>
+  <boolProp name="HTTP2Sampler.protocolErrorFallbackEnabled">false</boolProp>
+</com.blazemeter.jmeter.http2.sampler.HTTP2Sampler>
+<hashTree/>
+</hashTree>
+<io.github.davbox.jmeter.pageloadgroup.PageLoadGroupController guiclass="io.github.davbox.jmeter.pageloadgroup.gui.PageLoadGroupControllerGui" testclass="io.github.davbox.jmeter.pageloadgroup.PageLoadGroupController" testname="G-slowest">
+  <boolProp name="blazemeter.http.controller.limitMaxParallel">false</boolProp>
+  <stringProp name="PageLoadGroup.timing">SLOWEST_REQUEST</stringProp>
+</io.github.davbox.jmeter.pageloadgroup.PageLoadGroupController>
+<hashTree>
+<com.blazemeter.jmeter.http2.sampler.HTTP2Sampler guiclass="com.blazemeter.jmeter.http2.sampler.gui.HTTP2SamplerGui" testclass="com.blazemeter.jmeter.http2.sampler.HTTP2Sampler" testname="G-slowest-1s">
+  <stringProp name="HTTPSampler.domain">httpbingo.org</stringProp>
+  <stringProp name="HTTPSampler.port">443</stringProp>
+  <stringProp name="HTTPSampler.protocol">https</stringProp>
+  <stringProp name="HTTPSampler.path">/delay/1</stringProp>
+  <stringProp name="HTTPSampler.method">GET</stringProp>
+  <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+  <stringProp name="HTTPSampler.connect_timeout">10000</stringProp>
+  <stringProp name="HTTPSampler.response_timeout">30000</stringProp>
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables"><collectionProp name="Arguments.arguments"/></elementProp>
+  <stringProp name="HTTP2Sampler.profile">browser-like-custom</stringProp>
+  <boolProp name="HTTP2Sampler.enableHttp3">false</boolProp>
+  <boolProp name="HTTP2Sampler.enableHttp2">true</boolProp>
+  <boolProp name="HTTP2Sampler.enableHttp1">false</boolProp>
+  <boolProp name="HTTP2Sampler.http1_upgrade">false</boolProp>
+  <boolProp name="HTTP2Sampler.alpnEnabled">true</boolProp>
+  <boolProp name="HTTP2Sampler.fallbackEnabled">false</boolProp>
+  <boolProp name="HTTP2Sampler.protocolErrorFallbackEnabled">false</boolProp>
+</com.blazemeter.jmeter.http2.sampler.HTTP2Sampler>
+<hashTree/>
+<com.blazemeter.jmeter.http2.sampler.HTTP2Sampler guiclass="com.blazemeter.jmeter.http2.sampler.gui.HTTP2SamplerGui" testclass="com.blazemeter.jmeter.http2.sampler.HTTP2Sampler" testname="G-slowest-2s">
+  <stringProp name="HTTPSampler.domain">httpbingo.org</stringProp>
+  <stringProp name="HTTPSampler.port">443</stringProp>
+  <stringProp name="HTTPSampler.protocol">https</stringProp>
+  <stringProp name="HTTPSampler.path">/delay/2</stringProp>
+  <stringProp name="HTTPSampler.method">GET</stringProp>
+  <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+  <stringProp name="HTTPSampler.connect_timeout">10000</stringProp>
+  <stringProp name="HTTPSampler.response_timeout">30000</stringProp>
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables"><collectionProp name="Arguments.arguments"/></elementProp>
+  <stringProp name="HTTP2Sampler.profile">browser-like-custom</stringProp>
+  <boolProp name="HTTP2Sampler.enableHttp3">false</boolProp>
+  <boolProp name="HTTP2Sampler.enableHttp2">true</boolProp>
+  <boolProp name="HTTP2Sampler.enableHttp1">false</boolProp>
+  <boolProp name="HTTP2Sampler.http1_upgrade">false</boolProp>
+  <boolProp name="HTTP2Sampler.alpnEnabled">true</boolProp>
+  <boolProp name="HTTP2Sampler.fallbackEnabled">false</boolProp>
+  <boolProp name="HTTP2Sampler.protocolErrorFallbackEnabled">false</boolProp>
+</com.blazemeter.jmeter.http2.sampler.HTTP2Sampler>
+<hashTree/>
+<com.blazemeter.jmeter.http2.sampler.HTTP2Sampler guiclass="com.blazemeter.jmeter.http2.sampler.gui.HTTP2SamplerGui" testclass="com.blazemeter.jmeter.http2.sampler.HTTP2Sampler" testname="G-slowest-3s">
+  <stringProp name="HTTPSampler.domain">httpbingo.org</stringProp>
+  <stringProp name="HTTPSampler.port">443</stringProp>
+  <stringProp name="HTTPSampler.protocol">https</stringProp>
+  <stringProp name="HTTPSampler.path">/delay/3</stringProp>
+  <stringProp name="HTTPSampler.method">GET</stringProp>
+  <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+  <stringProp name="HTTPSampler.connect_timeout">10000</stringProp>
+  <stringProp name="HTTPSampler.response_timeout">30000</stringProp>
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables"><collectionProp name="Arguments.arguments"/></elementProp>
+  <stringProp name="HTTP2Sampler.profile">browser-like-custom</stringProp>
+  <boolProp name="HTTP2Sampler.enableHttp3">false</boolProp>
+  <boolProp name="HTTP2Sampler.enableHttp2">true</boolProp>
+  <boolProp name="HTTP2Sampler.enableHttp1">false</boolProp>
+  <boolProp name="HTTP2Sampler.http1_upgrade">false</boolProp>
+  <boolProp name="HTTP2Sampler.alpnEnabled">true</boolProp>
+  <boolProp name="HTTP2Sampler.fallbackEnabled">false</boolProp>
+  <boolProp name="HTTP2Sampler.protocolErrorFallbackEnabled">false</boolProp>
+</com.blazemeter.jmeter.http2.sampler.HTTP2Sampler>
+<hashTree/>
+</hashTree>
+<io.github.davbox.jmeter.pageloadgroup.PageLoadGroupController guiclass="io.github.davbox.jmeter.pageloadgroup.gui.PageLoadGroupControllerGui" testclass="io.github.davbox.jmeter.pageloadgroup.PageLoadGroupController" testname="G-fail">
+  <boolProp name="blazemeter.http.controller.limitMaxParallel">false</boolProp>
+</io.github.davbox.jmeter.pageloadgroup.PageLoadGroupController>
+<hashTree>
+<com.blazemeter.jmeter.http2.sampler.HTTP2Sampler guiclass="com.blazemeter.jmeter.http2.sampler.gui.HTTP2SamplerGui" testclass="com.blazemeter.jmeter.http2.sampler.HTTP2Sampler" testname="G-fail-500">
+  <stringProp name="HTTPSampler.domain">httpbingo.org</stringProp>
+  <stringProp name="HTTPSampler.port">443</stringProp>
+  <stringProp name="HTTPSampler.protocol">https</stringProp>
+  <stringProp name="HTTPSampler.path">/status/500</stringProp>
+  <stringProp name="HTTPSampler.method">GET</stringProp>
+  <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+  <stringProp name="HTTPSampler.connect_timeout">10000</stringProp>
+  <stringProp name="HTTPSampler.response_timeout">30000</stringProp>
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables"><collectionProp name="Arguments.arguments"/></elementProp>
+  <stringProp name="HTTP2Sampler.profile">browser-like-custom</stringProp>
+  <boolProp name="HTTP2Sampler.enableHttp3">false</boolProp>
+  <boolProp name="HTTP2Sampler.enableHttp2">true</boolProp>
+  <boolProp name="HTTP2Sampler.enableHttp1">false</boolProp>
+  <boolProp name="HTTP2Sampler.http1_upgrade">false</boolProp>
+  <boolProp name="HTTP2Sampler.alpnEnabled">true</boolProp>
+  <boolProp name="HTTP2Sampler.fallbackEnabled">false</boolProp>
+  <boolProp name="HTTP2Sampler.protocolErrorFallbackEnabled">false</boolProp>
+</com.blazemeter.jmeter.http2.sampler.HTTP2Sampler>
+<hashTree/>
+<com.blazemeter.jmeter.http2.sampler.HTTP2Sampler guiclass="com.blazemeter.jmeter.http2.sampler.gui.HTTP2SamplerGui" testclass="com.blazemeter.jmeter.http2.sampler.HTTP2Sampler" testname="G-fail-1s">
+  <stringProp name="HTTPSampler.domain">httpbingo.org</stringProp>
+  <stringProp name="HTTPSampler.port">443</stringProp>
+  <stringProp name="HTTPSampler.protocol">https</stringProp>
+  <stringProp name="HTTPSampler.path">/delay/1</stringProp>
+  <stringProp name="HTTPSampler.method">GET</stringProp>
+  <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+  <stringProp name="HTTPSampler.connect_timeout">10000</stringProp>
+  <stringProp name="HTTPSampler.response_timeout">30000</stringProp>
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables"><collectionProp name="Arguments.arguments"/></elementProp>
+  <stringProp name="HTTP2Sampler.profile">browser-like-custom</stringProp>
+  <boolProp name="HTTP2Sampler.enableHttp3">false</boolProp>
+  <boolProp name="HTTP2Sampler.enableHttp2">true</boolProp>
+  <boolProp name="HTTP2Sampler.enableHttp1">false</boolProp>
+  <boolProp name="HTTP2Sampler.http1_upgrade">false</boolProp>
+  <boolProp name="HTTP2Sampler.alpnEnabled">true</boolProp>
+  <boolProp name="HTTP2Sampler.fallbackEnabled">false</boolProp>
+  <boolProp name="HTTP2Sampler.protocolErrorFallbackEnabled">false</boolProp>
+</com.blazemeter.jmeter.http2.sampler.HTTP2Sampler>
+<hashTree/>
+</hashTree>
+<com.blazemeter.jmeter.http2.sampler.HTTP2Sampler guiclass="com.blazemeter.jmeter.http2.sampler.gui.HTTP2SamplerGui" testclass="com.blazemeter.jmeter.http2.sampler.HTTP2Sampler" testname="after-groups">
+  <stringProp name="HTTPSampler.domain">httpbingo.org</stringProp>
+  <stringProp name="HTTPSampler.port">443</stringProp>
+  <stringProp name="HTTPSampler.protocol">https</stringProp>
+  <stringProp name="HTTPSampler.path">/get</stringProp>
+  <stringProp name="HTTPSampler.method">GET</stringProp>
+  <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+  <stringProp name="HTTPSampler.connect_timeout">10000</stringProp>
+  <stringProp name="HTTPSampler.response_timeout">30000</stringProp>
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables"><collectionProp name="Arguments.arguments"/></elementProp>
+  <stringProp name="HTTP2Sampler.profile">browser-like-custom</stringProp>
+  <boolProp name="HTTP2Sampler.enableHttp3">false</boolProp>
+  <boolProp name="HTTP2Sampler.enableHttp2">true</boolProp>
+  <boolProp name="HTTP2Sampler.enableHttp1">false</boolProp>
+  <boolProp name="HTTP2Sampler.http1_upgrade">false</boolProp>
+  <boolProp name="HTTP2Sampler.alpnEnabled">true</boolProp>
+  <boolProp name="HTTP2Sampler.fallbackEnabled">false</boolProp>
+  <boolProp name="HTTP2Sampler.protocolErrorFallbackEnabled">false</boolProp>
+</com.blazemeter.jmeter.http2.sampler.HTTP2Sampler>
+<hashTree/>
+</hashTree>
+<ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="timed">
+  <intProp name="ThreadGroup.num_threads">2</intProp>
+  <intProp name="ThreadGroup.ramp_time">0</intProp>
+  <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+  <boolProp name="ThreadGroup.scheduler">true</boolProp>
+  <stringProp name="ThreadGroup.duration">15</stringProp>
+  <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller">
+    <intProp name="LoopController.loops">-1</intProp>
+    <boolProp name="LoopController.continue_forever">false</boolProp>
+  </elementProp>
+</ThreadGroup>
+<hashTree>
+<io.github.davbox.jmeter.pageloadgroup.PageLoadGroupController guiclass="io.github.davbox.jmeter.pageloadgroup.gui.PageLoadGroupControllerGui" testclass="io.github.davbox.jmeter.pageloadgroup.PageLoadGroupController" testname="T-group">
+  <boolProp name="blazemeter.http.controller.limitMaxParallel">false</boolProp>
+</io.github.davbox.jmeter.pageloadgroup.PageLoadGroupController>
+<hashTree>
+<com.blazemeter.jmeter.http2.sampler.HTTP2Sampler guiclass="com.blazemeter.jmeter.http2.sampler.gui.HTTP2SamplerGui" testclass="com.blazemeter.jmeter.http2.sampler.HTTP2Sampler" testname="T-1s">
+  <stringProp name="HTTPSampler.domain">httpbingo.org</stringProp>
+  <stringProp name="HTTPSampler.port">443</stringProp>
+  <stringProp name="HTTPSampler.protocol">https</stringProp>
+  <stringProp name="HTTPSampler.path">/delay/1</stringProp>
+  <stringProp name="HTTPSampler.method">GET</stringProp>
+  <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+  <stringProp name="HTTPSampler.connect_timeout">10000</stringProp>
+  <stringProp name="HTTPSampler.response_timeout">30000</stringProp>
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables"><collectionProp name="Arguments.arguments"/></elementProp>
+  <stringProp name="HTTP2Sampler.profile">browser-like-custom</stringProp>
+  <boolProp name="HTTP2Sampler.enableHttp3">false</boolProp>
+  <boolProp name="HTTP2Sampler.enableHttp2">true</boolProp>
+  <boolProp name="HTTP2Sampler.enableHttp1">false</boolProp>
+  <boolProp name="HTTP2Sampler.http1_upgrade">false</boolProp>
+  <boolProp name="HTTP2Sampler.alpnEnabled">true</boolProp>
+  <boolProp name="HTTP2Sampler.fallbackEnabled">false</boolProp>
+  <boolProp name="HTTP2Sampler.protocolErrorFallbackEnabled">false</boolProp>
+</com.blazemeter.jmeter.http2.sampler.HTTP2Sampler>
+<hashTree/>
+<com.blazemeter.jmeter.http2.sampler.HTTP2Sampler guiclass="com.blazemeter.jmeter.http2.sampler.gui.HTTP2SamplerGui" testclass="com.blazemeter.jmeter.http2.sampler.HTTP2Sampler" testname="T-2s">
+  <stringProp name="HTTPSampler.domain">httpbingo.org</stringProp>
+  <stringProp name="HTTPSampler.port">443</stringProp>
+  <stringProp name="HTTPSampler.protocol">https</stringProp>
+  <stringProp name="HTTPSampler.path">/delay/2</stringProp>
+  <stringProp name="HTTPSampler.method">GET</stringProp>
+  <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+  <stringProp name="HTTPSampler.connect_timeout">10000</stringProp>
+  <stringProp name="HTTPSampler.response_timeout">30000</stringProp>
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables"><collectionProp name="Arguments.arguments"/></elementProp>
+  <stringProp name="HTTP2Sampler.profile">browser-like-custom</stringProp>
+  <boolProp name="HTTP2Sampler.enableHttp3">false</boolProp>
+  <boolProp name="HTTP2Sampler.enableHttp2">true</boolProp>
+  <boolProp name="HTTP2Sampler.enableHttp1">false</boolProp>
+  <boolProp name="HTTP2Sampler.http1_upgrade">false</boolProp>
+  <boolProp name="HTTP2Sampler.alpnEnabled">true</boolProp>
+  <boolProp name="HTTP2Sampler.fallbackEnabled">false</boolProp>
+  <boolProp name="HTTP2Sampler.protocolErrorFallbackEnabled">false</boolProp>
+</com.blazemeter.jmeter.http2.sampler.HTTP2Sampler>
+<hashTree/>
+<com.blazemeter.jmeter.http2.sampler.HTTP2Sampler guiclass="com.blazemeter.jmeter.http2.sampler.gui.HTTP2SamplerGui" testclass="com.blazemeter.jmeter.http2.sampler.HTTP2Sampler" testname="T-3s">
+  <stringProp name="HTTPSampler.domain">httpbingo.org</stringProp>
+  <stringProp name="HTTPSampler.port">443</stringProp>
+  <stringProp name="HTTPSampler.protocol">https</stringProp>
+  <stringProp name="HTTPSampler.path">/delay/3</stringProp>
+  <stringProp name="HTTPSampler.method">GET</stringProp>
+  <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+  <stringProp name="HTTPSampler.connect_timeout">10000</stringProp>
+  <stringProp name="HTTPSampler.response_timeout">30000</stringProp>
+  <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables"><collectionProp name="Arguments.arguments"/></elementProp>
+  <stringProp name="HTTP2Sampler.profile">browser-like-custom</stringProp>
+  <boolProp name="HTTP2Sampler.enableHttp3">false</boolProp>
+  <boolProp name="HTTP2Sampler.enableHttp2">true</boolProp>
+  <boolProp name="HTTP2Sampler.enableHttp1">false</boolProp>
+  <boolProp name="HTTP2Sampler.http1_upgrade">false</boolProp>
+  <boolProp name="HTTP2Sampler.alpnEnabled">true</boolProp>
+  <boolProp name="HTTP2Sampler.fallbackEnabled">false</boolProp>
+  <boolProp name="HTTP2Sampler.protocolErrorFallbackEnabled">false</boolProp>
+</com.blazemeter.jmeter.http2.sampler.HTTP2Sampler>
+<hashTree/>
+</hashTree>
+</hashTree>
+</hashTree>
+</hashTree>
+</jmeterTestPlan>

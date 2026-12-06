@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>io.github.davbox</groupId>
+  <artifactId>jmeter-page-load-group</artifactId>
+  <version>0.1.0</version>
+  <packaging>jar</packaging>
+  <name>Page Load Group for JMeter</name>
+  <description>
+    Runs BlazeMeter HTTP Plugin samplers (HTTP/1.1, HTTP/2, HTTP/3) in parallel like a browser and reports every request as its own
+    sample plus one page sample timed like a browser page load.
+  </description>
+
+  <licenses>
+    <license>
+      <name>Apache License, Version 2.0</name>
+      <url>https://www.apache.org/licenses/LICENSE-2.0</url>
+    </license>
+  </licenses>
+
+  <properties>
+    <maven.compiler.release>17</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <jmeter.version>5.6.3</jmeter.version>
+    <bzm.http.version>3.2.1</bzm.http.version>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.apache.jmeter</groupId>
+      <artifactId>ApacheJMeter_core</artifactId>
+      <version>${jmeter.version}</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.jmeter</groupId>
+      <artifactId>ApacheJMeter_http</artifactId>
+      <version>${jmeter.version}</version>
+      <scope>provided</scope>
+    </dependency>
+    <!-- BlazeMeter HTTP plugin: not on Maven Central. Download jmeter-bzm-http2-${bzm.http.version}.jar
+         from https://github.com/Blazemeter/jmeter-http-plugin/releases into lib/. -->
+    <dependency>
+      <groupId>com.blazemeter</groupId>
+      <artifactId>jmeter-bzm-http2</artifactId>
+      <version>${bzm.http.version}</version>
+      <scope>system</scope>
+      <systemPath>${project.basedir}/lib/jmeter-bzm-http2-${bzm.http.version}.jar</systemPath>
+    </dependency>
+  </dependencies>
+</project>

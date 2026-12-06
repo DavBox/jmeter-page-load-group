@@ -1,0 +1,145 @@
+# Page Load Group for JMeter
+
+A JMeter logic controller that sends its requests **in parallel, the way a browser loads a page**,
+and reports:
+
+- **every request on its own**, as a normal top-level sample, and
+- **one page sample**, named after the controller, timed like a page load.
+
+It builds on the [BlazeMeter HTTP Plugin](https://github.com/Blazemeter/jmeter-http-plugin)
+(`bzm - HTTP Sampler`, HTTP/1.1, HTTP/2 and HTTP/3), which must be installed.
+
+## Why
+
+The usual ways to run requests in parallel in JMeter each lose something in the report:
+
+| Approach | Page time | Individual requests |
+|---|---|---|
+| `bzm - HTTP Async Controller`, Generate Parent Sample **on** | ✅ slowest request | nested as sub-results, which many tools drop (OctoPerf, most backend listeners) |
+| `bzm - HTTP Async Controller`, Generate Parent Sample **off** | ❌ none | ✅ |
+| Either one wrapped in a Transaction Controller | ❌ *sum* of the requests, not the slowest | ✅ |
+| jmeter-plugins *Parallel Controller* | same nesting/summing problems | depends on the tool |
+
+The usual workaround is a script step before and a Dummy Sampler after every group. Page Load
+Group does that work itself.
+
+## What it reports
+
+For a page with three requests taking 1 s, 2 s and 3 s:
+
+```
+label                            elapsed  message
+Home page   (Page Load Group)    3 012    Number of samples in transaction : 3, number of failing samples : 0
+Home page - request 1s           1 004
+Home page - request 2s           2 007
+Home page - request 3s           3 009
+```
+
+- The page sample is flagged as a **transaction**, with the same response message as JMeter's
+  Transaction Controller, so the JMeter HTML dashboard and the summariser treat it as one and don't
+  count it as an extra request.
+- If any request in the group fails (including its assertions), the page sample fails.
+- If an error or a logical action (*Start Next Thread Loop*, ...) ends the iteration during the
+  group, the group is reported with what it collected, like a Transaction Controller.
+- When the test ends right after a group's last response, the group is still reported. A group the
+  end of the test **cut short** (some requests never sent) is not reported, since its time would
+  only describe part of it.
+
+## Settings
+
+| Setting | Values |
+|---|---|
+| **Group time** | **First request sent → last response received (browser page load)** (default): the wall-clock time of the whole group, as a browser measures a page load. It is a few milliseconds longer than the slowest request, because the requests are sent one after another, a few milliseconds apart. <br> **Slowest request**: exactly the response time of the slowest request in the group. |
+| **Limit max number of parallel executions** | Off by default. When on, at most *Max parallel* requests of the group are in flight at once, as in `bzm - HTTP Async Controller`. |
+
+In a `.jmx` the group time is stored as
+`<stringProp name="PageLoadGroup.timing">SLOWEST_REQUEST</stringProp>`. Without it, the default
+applies.
+
+## Usage
+
+1. Install the **BlazeMeter - HTTP Plugin** (Plugins Manager), version **3.2.1** (the version this
+   was built and tested against). Page Load Group is built on it and does not appear in JMeter's
+   menus without it.
+2. Copy `jmeter-page-load-group-<version>.jar` into `<JMETER_HOME>/lib/ext` and restart JMeter.
+3. Right-click a Thread Group → **Add → Logic Controller → Page Load Group**, name it after the page
+   or step, and put the `bzm - HTTP Sampler`s that load together **directly** under it.
+
+### What can go inside a Page Load Group
+
+Only `bzm - HTTP Sampler`s that are **direct children** of the group run in parallel (a limit of
+the BlazeMeter controller). Everything else works, but acts as described below. Each row was checked
+with [`src/test/jmeter/mixed-children-test.jmx`](src/test/jmeter/mixed-children-test.jmx).
+
+| Inside the group | What happens |
+|---|---|
+| `bzm - HTTP Sampler`s (direct children) | Run in parallel. |
+| Config elements (HTTP Header Manager, ...) | Apply to every request of the group, as usual. |
+| Assertions on a request | Run on that request's response. A failed assertion fails the request and the page. |
+| Extractors on a request | Work, but the value is **only available after the group**. A sibling request in the same group that uses it starts at the same time, before the value exists: it fails (`${var}` is sent as is) or, from the second iteration on, silently uses the previous iteration's value. Put dependent requests in a later group. |
+| Another sampler (JSR223, standard *HTTP Request*, Debug, ...) | Acts as a **barrier**: it waits for the parallel requests above it to finish, runs on its own, then the requests below it start in parallel. It counts in the page sample, both in its time and its number of samples. |
+| Timers | Apply before **each** request is sent, so the requests start one timer delay apart instead of together, and the page time grows accordingly. Keep think-times outside the group. |
+| A nested Transaction Controller (or any other controller) | Acts as a barrier, like another sampler, and the requests inside it run **one after another**. Its own transaction sample is reported as usual and not counted in the page's number of samples. |
+| A nested Page Load Group | Acts as a barrier; its requests run in parallel and it reports its own page sample. The outer page covers both. Useful for a page that loads in stages. |
+
+For a page, put its `bzm - HTTP Sampler`s directly in the group with any config elements and
+assertions they need, and keep think-times and requests that depend on a response from this page in
+the next step.
+
+If the test ends while a group holding nested controllers is running, that group's page sample is
+not reported, because the plugin cannot tell whether every request had been sent.
+
+### OctoPerf
+
+Upload the jar to the project's **Files**. OctoPerf installs the BlazeMeter HTTP Plugin by itself
+when a script uses its samplers. Import the `.jmx`: the controller and its requests appear as
+Generic Actions. In the report's Results Tree the page is a row of its own with each request nested
+under it with its own times. The requests-only Results Table lists just the requests, because the
+page is reported as a transaction and not as a hit.
+
+Measured on OctoPerf (2-minute run, requests of 1 s, 2 s and 3 s, 38 pages, default group time):
+
+| Row | Count | Avg (ms) | p90 (ms) |
+|---|---|---|---|
+| Page | 38 | 3 148 | 3 152 |
+| request 1 s | 38 | 1 148 | 1 150 |
+| request 2 s | 38 | 2 146 | 2 147 |
+| request 3 s | 38 | 3 146 | 3 150 |
+
+## Building
+
+Requires Java 17+ and Maven.
+
+```bash
+mkdir -p lib
+curl -L -o lib/jmeter-bzm-http2-3.2.1.jar \
+  https://github.com/Blazemeter/jmeter-http-plugin/releases/download/v3.2.1/jmeter-bzm-http2-3.2.1.jar
+mvn package
+```
+
+The jar is written to `target/`. The BlazeMeter plugin is not on Maven Central, hence the manual
+download into `lib/` (not committed).
+
+Two test plans run against `https://httpbingo.org`:
+
+- `src/test/jmeter/local-test.jmx`: both group timings, a failing group, and a group cut by the end
+  of a timed test.
+- `src/test/jmeter/mixed-children-test.jmx`: config elements, assertions, extractors, other
+  samplers, timers and nested controllers inside a group.
+
+To run one against a JMeter that doesn't have the jars installed:
+
+```bash
+jmeter -n -t src/test/jmeter/mixed-children-test.jmx -l results.csv \
+  -Juser.classpath="lib/jmeter-bzm-http2-3.2.1.jar:target/jmeter-page-load-group-0.1.0.jar"
+```
+
+## Compatibility
+
+- Apache JMeter 5.6.3, Java 17+ (tested on Java 21).
+- BlazeMeter HTTP Plugin 3.2.1. Page Load Group extends the BlazeMeter controller, so a future
+  version of that plugin may need a rebuild.
+
+## License
+
+Apache License 2.0.
