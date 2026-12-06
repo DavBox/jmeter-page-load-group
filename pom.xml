@@ -6,7 +6,7 @@
 
   <groupId>io.github.davbox</groupId>
   <artifactId>jmeter-page-load-group</artifactId>
-  <version>0.1.0</version>
+  <version>0.1.1</version>
   <packaging>jar</packaging>
   <name>Page Load Group for JMeter</name>
   <description>
@@ -51,4 +51,26 @@
       <systemPath>${project.basedir}/lib/jmeter-bzm-http2-${bzm.http.version}.jar</systemPath>
     </dependency>
   </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jar-plugin</artifactId>
+        <version>3.5.1</version>
+        <configuration>
+          <archive>
+            <manifestEntries>
+              <!-- JMeter 5.6+: don't search this jar when looking up functions, menu-bar
+                   add-ons and other services; it provides none of them. The Add menu still
+                   searches every jar, so Page Load Group is listed as before. Don't add a
+                   META-INF/services/org.apache.jmeter.gui.JMeterGUIComponent file: JMeter
+                   5.6.3 then lists the controller twice. -->
+              <JMeter-Skip-Class-Scanning>true</JMeter-Skip-Class-Scanning>
+            </manifestEntries>
+          </archive>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
 </project>

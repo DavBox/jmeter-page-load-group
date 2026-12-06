@@ -137,7 +137,7 @@ To run one against a JMeter that doesn't have the jars installed:
 
 ```bash
 jmeter -n -t src/test/jmeter/mixed-children-test.jmx -l results.csv \
-  -Juser.classpath="lib/jmeter-bzm-http2-3.2.1.jar:target/jmeter-page-load-group-0.1.0.jar"
+  -Juser.classpath="lib/jmeter-bzm-http2-3.2.1.jar:target/jmeter-page-load-group-0.1.1.jar"
 ```
 
 ## Compatibility
@@ -145,6 +145,16 @@ jmeter -n -t src/test/jmeter/mixed-children-test.jmx -l results.csv \
 - Apache JMeter 5.6.3, Java 17+ (tested on Java 21).
 - BlazeMeter HTTP Plugin 3.2.1. Page Load Group extends the BlazeMeter controller, so a future
   version of that plugin may need a rebuild.
+- The jar's manifest sets `JMeter-Skip-Class-Scanning: true`, so JMeter 5.6+ doesn't search it when
+  looking up functions and other services (the plugin has none), and doesn't log a "Consider exposing
+  JMeter plugins via META-INF/services" note for it. The Add menu still finds Page Load Group as
+  before.
+
+## Changes
+
+- **0.1.1**: JMeter no longer searches the jar for services at startup (see Compatibility). No
+  change in behaviour.
+- **0.1.0**: First release.
 
 ## License
 
