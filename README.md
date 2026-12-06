@@ -1,5 +1,7 @@
 # Page Load Group for JMeter
 
+[![Build](https://github.com/DavBox/jmeter-page-load-group/actions/workflows/build.yml/badge.svg)](https://github.com/DavBox/jmeter-page-load-group/actions/workflows/build.yml)
+
 A JMeter logic controller that sends its requests **in parallel, the way a browser loads a page**,
 and reports:
 
@@ -119,6 +121,10 @@ mvn package
 
 The jar is written to `target/`. The BlazeMeter plugin is not on Maven Central, hence the manual
 download into `lib/` (not committed).
+
+GitHub Actions ([`.github/workflows/build.yml`](.github/workflows/build.yml)) builds every push to
+`main` and every pull request on Java 17 and 21. It downloads the BlazeMeter jar the same way,
+checks its SHA-256, and keeps the built jar as a downloadable artifact of the run.
 
 Two test plans run against `https://httpbingo.org`:
 
