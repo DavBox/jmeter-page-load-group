@@ -9,7 +9,8 @@ and reports:
 - **one page sample**, named after the controller, timed like a page load.
 
 It builds on the [BlazeMeter HTTP Plugin](https://github.com/Blazemeter/jmeter-http-plugin)
-(`bzm - HTTP Sampler`, HTTP/1.1, HTTP/2 and HTTP/3), which must be installed.
+(`bzm - HTTP Sampler`, HTTP/1.1, HTTP/2 and HTTP/3), which must be installed. Both are available in
+JMeter's Plugins Manager (see [Usage](#usage)).
 
 ![Page Load Group settings in JMeter](docs/screenshot.png)
 
@@ -62,11 +63,16 @@ applies.
 
 ## Usage
 
-1. Install the **BlazeMeter - HTTP Plugin** (Plugins Manager), version **3.2.1** (the version this
-   was built and tested against). Page Load Group is built on it and does not appear in JMeter's
-   menus without it.
-2. Copy `jmeter-page-load-group-<version>.jar` into `<JMETER_HOME>/lib/ext` and restart JMeter.
-3. Right-click a Thread Group → **Add → Logic Controller → Page Load Group**, name it after the page
+1. In JMeter, open **Options → Plugins Manager → Available Plugins**, search for **Page Load
+   Group**, tick it and click **Apply Changes and Restart JMeter**. The Plugins Manager also
+   installs the **BlazeMeter - HTTP Plugin**, which Page Load Group is built on.
+
+   Without the Plugins Manager: install the BlazeMeter - HTTP Plugin, version **3.2.1** (the
+   version this was built and tested against), copy `jmeter-page-load-group-<version>.jar` from
+   the [releases](https://github.com/DavBox/jmeter-page-load-group/releases) into
+   `<JMETER_HOME>/lib/ext`, and restart JMeter. Page Load Group does not appear in JMeter's menus
+   without the BlazeMeter plugin.
+2. Right-click a Thread Group → **Add → Logic Controller → Page Load Group**, name it after the page
    or step, and put the `bzm - HTTP Sampler`s that load together **directly** under it.
 
 ### What can go inside a Page Load Group
