@@ -57,7 +57,7 @@ public class PageLoadGroupControllerGui extends AbstractControllerGui {
       controller.setGroupTiming((GroupTiming) groupTiming.getSelectedItem());
       controller.setLimitMaxParallel(limitMaxParallel.isSelected());
       if (limitMaxParallel.isSelected()) {
-        controller.setMaxConcurrentAsyncInController(parseMaxParallel(controller));
+        controller.setMaxParallelText(maxParallel.getText());
       }
     }
   }
@@ -69,7 +69,7 @@ public class PageLoadGroupControllerGui extends AbstractControllerGui {
       PageLoadGroupController controller = (PageLoadGroupController) element;
       groupTiming.setSelectedItem(controller.getGroupTiming());
       limitMaxParallel.setSelected(controller.isLimitMaxParallel());
-      maxParallel.setText(String.valueOf(controller.getMaxConcurrentAsyncInController()));
+      maxParallel.setText(controller.getMaxParallelText());
       maxParallel.setEnabled(controller.isLimitMaxParallel());
     }
   }
@@ -81,14 +81,6 @@ public class PageLoadGroupControllerGui extends AbstractControllerGui {
     limitMaxParallel.setSelected(false);
     maxParallel.setText("");
     maxParallel.setEnabled(false);
-  }
-
-  private int parseMaxParallel(PageLoadGroupController controller) {
-    try {
-      return Math.max(1, Integer.parseInt(maxParallel.getText().trim()));
-    } catch (NumberFormatException e) {
-      return controller.getDefaultMaxConcurrentAsyncInController();
-    }
   }
 
   private void init() {

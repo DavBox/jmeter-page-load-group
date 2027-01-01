@@ -45,17 +45,22 @@ Home page - request 3s           3 009
   count it as an extra request.
 - If any request in the group fails (including its assertions), the page sample fails.
 - If an error or a logical action (*Start Next Thread Loop*, ...) ends the iteration during the
-  group, the group is reported with what it collected, like a Transaction Controller.
+  group, the group is reported with what it collected, like a Transaction Controller. The same goes
+  for a failed request that stops the thread or the test (*Stop Thread*, *Stop Test*).
 - When the test ends right after a group's last response, the group is still reported. A group the
-  end of the test **cut short** (some requests never sent) is not reported, since its time would
-  only describe part of it.
+  end of the test **cut short** (some requests never sent, or abandoned because of *Stop* or *Stop
+  Test Now*) is not reported, since its time would only describe part of it.
+- The page sample goes to the listeners that cover the controller, including any placed directly
+  under it, but not to a listener placed under one of its requests.
+- Inside a Transaction Controller with **Generate parent sample**, JMeter nests the requests under
+  the transaction. The page sample is still a row of its own.
 
 ## Settings
 
 | Setting | Values |
 |---|---|
 | **Group time** | **First request sent → last response received (browser page load)** (default): the wall-clock time of the whole group, as a browser measures a page load. It is a few milliseconds longer than the slowest request, because the requests are sent one after another, a few milliseconds apart. <br> **Slowest request**: exactly the response time of the slowest request in the group. |
-| **Limit max number of parallel executions** | Off by default. When on, at most *Max parallel* requests of the group are in flight at once, as in `bzm - HTTP Async Controller`. |
+| **Limit max number of parallel executions** | Off by default. When on, **one request more than *Max parallel*** can be in flight: with 1, two at once; with 6, seven. This comes from the BlazeMeter controller, and `bzm - HTTP Async Controller` does the same (plugin 3.2.1). To allow *N* at once, enter *N* − 1; the lowest the settings accept is 1. *Max parallel* also takes a variable or function, such as `${__P(parallel,5)}`. |
 
 In a `.jmx` the group time is stored as
 `<stringProp name="PageLoadGroup.timing">SLOWEST_REQUEST</stringProp>`. Without it, the default
@@ -145,7 +150,7 @@ To run one against a JMeter that doesn't have the jars installed:
 
 ```bash
 jmeter -n -t src/test/jmeter/mixed-children-test.jmx -l results.csv \
-  -Juser.classpath="lib/jmeter-bzm-http2-3.2.1.jar:target/jmeter-page-load-group-0.1.2.jar"
+  -Juser.classpath="lib/jmeter-bzm-http2-3.2.1.jar:target/jmeter-page-load-group-0.1.3.jar"
 ```
 
 ## Compatibility
@@ -160,6 +165,15 @@ jmeter -n -t src/test/jmeter/mixed-children-test.jmx -l results.csv \
 
 ## Changes
 
+- **0.1.3**:
+  - The page sample is no longer missing when the controller is directly under a Transaction
+    Controller with *Generate parent sample*.
+  - A failed page is reported when the failure stops the thread or the test.
+  - A page interrupted by *Stop* or *Stop Test Now* is no longer reported as a successful page.
+  - The page sample's timestamp is right with `sampleresult.timestamp.start=false`.
+  - The page sample no longer reaches a listener placed under just one request.
+  - *Max parallel* keeps a variable or function instead of replacing it with the default.
+  - The README now says that *Max parallel* allows one request more than the number set.
 - **0.1.2**: The description at the top of the settings no longer gets cut off in a narrow
   window.
 - **0.1.1**: JMeter no longer searches the jar for services at startup (see Compatibility). No
