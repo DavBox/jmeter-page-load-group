@@ -6,17 +6,23 @@
 package io.github.davbox.jmeter.pageloadgroup;
 
 import com.blazemeter.jmeter.http2.control.HTTP2Controller;
+import java.lang.ref.WeakReference;
+import java.util.ArrayList;
+import java.util.LinkedList;
 import java.util.List;
+import org.apache.jmeter.control.TransactionSampler;
 import org.apache.jmeter.samplers.SampleEvent;
 import org.apache.jmeter.samplers.SampleListener;
 import org.apache.jmeter.samplers.SampleResult;
 import org.apache.jmeter.samplers.Sampler;
 import org.apache.jmeter.testelement.TestElement;
 import org.apache.jmeter.testelement.ThreadListener;
+import org.apache.jmeter.threads.AbstractThreadGroup;
 import org.apache.jmeter.threads.JMeterContext;
-import org.apache.jmeter.threads.JMeterThread;
+import org.apache.jmeter.threads.JMeterVariables;
 import org.apache.jmeter.threads.ListenerNotifier;
-import org.apache.jmeter.threads.SamplePackage;
+import org.apache.jorphan.collections.HashTree;
+import org.apache.jorphan.collections.HashTreeTraverser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -40,10 +46,10 @@ import org.slf4j.LoggerFactory;
  * carries the same "Number of samples in transaction" response message, so the JMeter dashboard
  * and summariser treat it as a transaction rather than as one more request.
  *
- * <p>When the test schedule ends a thread right after the last response of a group, there is no
- * further controller turn to report the group on; it is then reported when the thread finishes,
- * provided every direct request of the group was sent and answered. A group the end of the test cut
- * short is not reported, since its time would describe only part of it.
+ * <p>The end of a thread can leave a group incomplete: before the controller has had another turn,
+ * or by "Stop Test Now" interrupting it. Such a group is reported only if every direct request was
+ * sent and answered, or if a failure in it is what stopped the thread or the test. Otherwise it was
+ * cut short, and it is not reported, since its time would describe only part of it.
  */
 public class PageLoadGroupController extends HTTP2Controller implements ThreadListener {
 
@@ -56,22 +62,29 @@ public class PageLoadGroupController extends HTTP2Controller implements ThreadLi
   /** Stored setting: a {@link GroupTiming} name. */
   public static final String GROUP_TIMING = "PageLoadGroup.timing";
 
+  /** The BlazeMeter controller's limit, which it reads as a number while the test runs. */
+  private static final String MAX_PARALLEL =
+      "blazemeter.http.controller.maxConcurrentAsyncInController";
+
+  private static final String MAX_PARALLEL_LEGACY =
+      "http2AsyncController.maxConcurrentAsyncInController";
+
   private static final ListenerNotifier NOTIFIER = new ListenerNotifier();
 
   private transient GroupSpan span = new GroupSpan();
-  private transient List<SampleListener> lastChildListeners;
+  /** The request handed to JMeter on the last controller turn; null outside a group. */
+  private transient Sampler handedOut;
+  /**
+   * The latest sample at the last look, so that none is counted twice. Weak, so that a response is
+   * not kept in memory until the next pass of the group.
+   */
+  private transient WeakReference<SampleResult> lastSeen;
   private transient String lastChildThreadName;
   private transient int lastChildGroupThreads;
   private transient int lastChildAllThreads;
-  /** True while this controller reports its own group sample, so it does not count it. */
-  private transient boolean reportingGroup;
-  /**
-   * True from the turn this controller hands out its first sampler until the group is reported.
-   * JMeter scopes a listener to every sampler at its level and below, so a controller that is a
-   * SampleListener is also told about its siblings' samples; only samples taken while this
-   * controller is the one running belong to the group.
-   */
-  private transient boolean active;
+  /** The thread's variables, and the listeners that cover this controller: kept for reporting. */
+  private transient JMeterVariables variables;
+  private transient List<SampleListener> listeners;
 
   public PageLoadGroupController() {
     super();
@@ -88,6 +101,32 @@ public class PageLoadGroupController extends HTTP2Controller implements ThreadLi
     } else {
       setProperty(GROUP_TIMING, timing.name());
     }
+  }
+
+  /** The limit as stored: a number, or a variable or function such as {@code ${__P(parallel)}}. */
+  public String getMaxParallelText() {
+    String text = getPropertyAsString(MAX_PARALLEL, getPropertyAsString(MAX_PARALLEL_LEGACY));
+    return text.isEmpty() ? String.valueOf(getDefaultMaxConcurrentAsyncInController()) : text;
+  }
+
+  /**
+   * Stores the limit. A variable or function is kept as typed, for JMeter to evaluate when the test
+   * runs; anything else that is not a number means the default.
+   */
+  public void setMaxParallelText(String text) {
+    String value = text.trim();
+    if (value.contains("${")) {
+      removeProperty(MAX_PARALLEL_LEGACY);
+      setProperty(MAX_PARALLEL, value);
+      return;
+    }
+    int limit;
+    try {
+      limit = Math.max(1, Integer.parseInt(value));
+    } catch (NumberFormatException e) {
+      limit = getDefaultMaxConcurrentAsyncInController();
+    }
+    setMaxConcurrentAsyncInController(limit);
   }
 
   // ---------------------------------------------------------------------------------------------
@@ -119,35 +158,56 @@ public class PageLoadGroupController extends HTTP2Controller implements ThreadLi
   // ---------------------------------------------------------------------------------------------
 
   /**
-   * JMeter notifies this controller of every sample under it, after the sample's post-processors
-   * and assertions have run, so the success flag already reflects the assertions.
+   * Hands out the next request, after counting the one handed out on the previous turn.
+   *
+   * <p>The samples are read from the thread context rather than received as a sample listener:
+   * directly under a Transaction Controller with "Generate parent sample", JMeter does not pass the
+   * requests' samples to a listener that also receives the transaction's, as this controller does.
    */
   @Override
   public Sampler next() {
+    collectLastSample();
     Sampler next = super.next();
-    if (next != null) {
-      active = true;
-    }
+    handedOut = requestOf(next);
     return next;
   }
 
-  @Override
-  public void sampleOccurred(SampleEvent event) {
-    super.sampleOccurred(event);
-    if (!active || reportingGroup || event.isTransactionSampleEvent()) {
-      return; // our own group sample, or a nested transaction whose requests are counted already
+  /** The request JMeter samples for what a controller hands out, or null for none. */
+  private static Sampler requestOf(Sampler sampler) {
+    // A nested Transaction Controller with a parent sample wraps its requests.
+    return sampler instanceof TransactionSampler
+        ? requestOf(((TransactionSampler) sampler).getSubSampler())
+        : sampler;
+  }
+
+  /**
+   * Adds the sample JMeter has just taken to the group, if it is one of the group's. It is read after
+   * the sample's post-processors and assertions have run, so its success flag reflects the
+   * assertions.
+   */
+  private void collectLastSample() {
+    JMeterContext context = getThreadContext();
+    SampleResult result = context.getPreviousResult();
+    if (result == null || (lastSeen != null && lastSeen.get() == result)) {
+      return; // nothing sampled since the last look: a request was only sent
     }
-    SampleResult result = event.getResult();
-    if (result == null) {
+    lastSeen = new WeakReference<>(result);
+    Sampler sampled = context.getCurrentSampler();
+    if (sampled instanceof TransactionSampler) {
+      // Two parent samples deep, JMeter leaves the outer transaction as the current sampler.
+      sampled = context.getPreviousSampler();
+    }
+    if (handedOut == null || sampled != handedOut || result.isIgnore()) {
       return;
     }
     span().add(result);
     lastChildThreadName = result.getThreadName();
     lastChildGroupThreads = result.getGroupThreads();
     lastChildAllThreads = result.getAllThreads();
-    SamplePackage pack = currentSamplePackage();
-    if (pack != null) {
-      lastChildListeners = pack.getSampleListeners();
+    // JMeter empties the context before it reports a thread as finished: keep what reporting needs.
+    variables = context.getVariables();
+    if (listeners == null) {
+      listeners = listenersInScope(context.getThread().getTestTree());
     }
   }
 
@@ -160,10 +220,18 @@ public class PageLoadGroupController extends HTTP2Controller implements ThreadLi
    * {@link #triggerEndOfLoop()} when an error or a logical action ends the iteration early. Either
    * way, what has been collected is reported: an iteration cut short by a failed request reports a
    * failed group, like JMeter's own Transaction Controller does.
+   *
+   * <p>"Stop" and "Stop Test Now" interrupt the thread. BlazeMeter then gives up on the requests in
+   * flight and the controller runs out of children early, so that group may be incomplete.
    */
   @Override
   protected void reInitialize() {
-    reportGroup("end of group");
+    collectLastSample();
+    if (Thread.currentThread().isInterrupted()) {
+      reportUnlessCutShort("interrupted");
+    } else {
+      reportGroup("end of group");
+    }
     resetSpan();
     super.reInitialize();
   }
@@ -173,24 +241,41 @@ public class PageLoadGroupController extends HTTP2Controller implements ThreadLi
     // nothing to set up
   }
 
-  /**
-   * The test schedule stops a thread right after a sample, without another controller turn. If the
-   * group's last response was that sample, the group is complete but unreported: report it now.
-   */
+  /** A thread can end without giving the controller another turn, leaving a group unreported. */
   @Override
   public void threadFinished() {
+    reportUnlessCutShort("thread finished");
+  }
+
+  /**
+   * Reports a group that may have been left incomplete only if nothing is missing from it: every
+   * direct request was answered, or it failed and that failure is what stopped the thread.
+   */
+  private void reportUnlessCutShort(String reason) {
     GroupSpan current = span();
     if (current.isEmpty()) {
       return;
     }
     int expected = expectedDirectRequests();
-    if (expected > 0 && current.count() >= expected) {
-      reportGroup("thread finished");
+    boolean complete = expected > 0 && current.count() >= expected;
+    boolean stoppedByFailure =
+        current.failures() > 0 && (errorsStopTheThread() || current.stopRequested());
+    if (complete || stoppedByFailure) {
+      reportGroup(reason);
     } else {
       LOG.debug("Not reporting group '{}': cut short by the end of the test ({} of {} requests)",
           getName(), current.count(), expected < 0 ? "?" : expected);
       resetSpan();
     }
+  }
+
+  /** Whether the thread group is set to stop the thread or the test on a failed sample. */
+  private boolean errorsStopTheThread() {
+    AbstractThreadGroup group = getThreadContext().getThreadGroup();
+    return group != null
+        && (group.getOnErrorStopThread()
+            || group.getOnErrorStopTest()
+            || group.getOnErrorStopTestNow());
   }
 
   /**
@@ -214,33 +299,28 @@ public class PageLoadGroupController extends HTTP2Controller implements ThreadLi
     if (current.isEmpty()) {
       return;
     }
-    List<SampleListener> listeners = lastChildListeners;
     SampleResult group = current.toSampleResult(getName(), getGroupTiming());
     group.setThreadName(lastChildThreadName);
     group.setGroupThreads(lastChildGroupThreads);
     group.setAllThreads(lastChildAllThreads);
     resetSpan();
-    if (listeners == null) {
-      LOG.warn("No listeners captured for group '{}'; group sample not reported", getName());
-      return;
-    }
     JMeterContext context = getThreadContext();
     String threadGroupName =
         context.getThreadGroup() == null ? "" : context.getThreadGroup().getName();
-    SampleEvent event = new SampleEvent(group, threadGroupName, context.getVariables(), true);
+    SampleEvent event = new SampleEvent(group, threadGroupName, variables, true);
     LOG.debug("Reporting group '{}' ({}): {} ms over {} request(s)", getName(), reason,
         group.getTime(), current.count());
-    reportingGroup = true;
-    try {
-      NOTIFIER.notifyListeners(event, listeners);
-    } finally {
-      reportingGroup = false;
-    }
+    NOTIFIER.notifyListeners(event, listeners);
   }
 
-  private SamplePackage currentSamplePackage() {
-    Object pack = getThreadContext().getVariables().getObject(JMeterThread.PACKAGE_OBJECT);
-    return pack instanceof SamplePackage ? (SamplePackage) pack : null;
+  /**
+   * The listeners that cover this controller: those at its level and above, and those directly under
+   * it, but none that belongs to just one of its requests.
+   */
+  private List<SampleListener> listenersInScope(HashTree tree) {
+    ListenersInScope search = new ListenersInScope(tree, this);
+    tree.traverse(search);
+    return search.found;
   }
 
   /** Transient fields are null after deserialization; clones go through the constructor. */
@@ -253,8 +333,7 @@ public class PageLoadGroupController extends HTTP2Controller implements ThreadLi
 
   private void resetSpan() {
     span = new GroupSpan();
-    lastChildListeners = null;
-    active = false;
+    handedOut = null;
   }
 
   @Override
@@ -262,5 +341,43 @@ public class PageLoadGroupController extends HTTP2Controller implements ThreadLi
     PageLoadGroupController clone = (PageLoadGroupController) super.clone();
     clone.span = new GroupSpan();
     return clone;
+  }
+
+  /** Finds the sample listeners in scope of one controller, the way JMeter scopes them. */
+  private static final class ListenersInScope implements HashTreeTraverser {
+
+    private final HashTree tree;
+    private final Object controller;
+    private final LinkedList<Object> path = new LinkedList<>();
+    private final List<SampleListener> found = new ArrayList<>();
+
+    ListenersInScope(HashTree tree, Object controller) {
+      this.tree = tree;
+      this.controller = controller;
+    }
+
+    @Override
+    public void addNode(Object node, HashTree subTree) {
+      path.add(node);
+    }
+
+    @Override
+    public void subtractNode() {
+      if (path.getLast() == controller) {
+        for (int level = path.size(); level > 0; level--) {
+          for (Object item : tree.list(path.subList(0, level))) {
+            if (item instanceof SampleListener) {
+              found.add((SampleListener) item);
+            }
+          }
+        }
+      }
+      path.removeLast();
+    }
+
+    @Override
+    public void processPath() {
+      // nothing to do at a leaf
+    }
   }
 }

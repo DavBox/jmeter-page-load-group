@@ -22,6 +22,7 @@ final class GroupSpan {
   private long sentBytes;
   private long slowestStart = Long.MAX_VALUE;
   private long slowestTime = -1;
+  private boolean stopRequested;
 
   void add(SampleResult child) {
     if (child.getStartTime() > 0) {
@@ -38,6 +39,7 @@ final class GroupSpan {
     if (!child.isSuccessful()) {
       failures++;
     }
+    stopRequested |= child.isStopThread() || child.isStopTest() || child.isStopTestNow();
     bytes += child.getBytesAsLong();
     sentBytes += child.getSentBytes();
   }
@@ -52,6 +54,11 @@ final class GroupSpan {
 
   int failures() {
     return failures;
+  }
+
+  /** Whether a request asked for the thread or the test to be stopped. */
+  boolean stopRequested() {
+    return stopRequested;
   }
 
   /** Wall-clock span of the group, never negative. */
@@ -76,10 +83,10 @@ final class GroupSpan {
     result.setSampleLabel(label);
     if (timing == GroupTiming.SLOWEST_REQUEST && slowestTime >= 0) {
       long start = slowestStart > 0 ? slowestStart : firstStart;
-      result.setStampAndTime(start == Long.MAX_VALUE ? System.currentTimeMillis() : start, slowest());
+      stamp(result, start == Long.MAX_VALUE ? System.currentTimeMillis() : start, slowest());
     } else {
       long start = firstStart == Long.MAX_VALUE ? System.currentTimeMillis() : firstStart;
-      result.setStampAndTime(start, elapsed());
+      stamp(result, start, elapsed());
     }
     String message = PageLoadGroupController.TRANSACTION_MESSAGE_PREFIX + count
         + ", number of failing samples : " + failures;
@@ -93,5 +100,10 @@ final class GroupSpan {
     result.setBytes(bytes);
     result.setSentBytes(sentBytes);
     return result;
+  }
+
+  /** Times a sample that began at {@code start}, whichever end of it JMeter is set to stamp. */
+  private static void stamp(SampleResult result, long start, long time) {
+    result.setStampAndTime(result.isStampedAtStart() ? start : start + time, time);
   }
 }
